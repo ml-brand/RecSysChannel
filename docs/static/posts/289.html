@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Рекомендательная [RecSys Channel] — пост #289</title>
+  <meta name="description" content=" GINGER: Spicing Up Graph-Based Vector Search   Сегодня разбираем  статью  Google о GINGER — библиотеке для графового векторного поиска. Авторы объединили в ней квантование векторов, сжатие графа и ег" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+
+  <link rel="canonical" href="https://ml-brand.github.io/RecSysChannel/static/posts/289.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Рекомендательная [RecSys Channel] — пост #289" />
+  <meta property="og:description" content=" GINGER: Spicing Up Graph-Based Vector Search   Сегодня разбираем  статью  Google о GINGER — библиотеке для графового векторного поиска. Авторы объединили в ней квантование векторов, сжатие графа и ег" />
+  <meta property="og:image" content="https://ml-brand.github.io/RecSysChannel/assets/media/thumbs/289_480.webp" />
+  <meta property="og:image:alt" content="Рекомендательная [RecSys Channel]" />
+  <meta property="article:published_time" content="2026-12-16T10:33:34+00:00" />
+  <meta property="article:author" content="Рекомендательная [RecSys Channel]" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://ml-brand.github.io/RecSysChannel/assets/media/thumbs/289_480.webp" />
+  <link rel="stylesheet" href="../../style.css" />
+  <script src="../../metrika.js"></script>
+</head>
+<body data-index-href="../index.html">
+  <header class="header">
+    <div class="container">
+      <div class="title-grid single-title">
+        <a class="grid-avatar" href="#" target="_blank" rel="noopener">
+          <img id="channelAvatar" class="channel-avatar" src="../../assets/channel_avatar.jpg" alt="Аватар канала"  />
+        </a>
+        <div class="grid-main">
+          <div class="title-head">
+            <a class="back-link" href="../index.html">← Ко всем постам</a>
+            <a class="badge-chip" id="siteTitleWrap" href="#" target="_blank" rel="noopener"><h1 id="siteTitle">Рекомендательная [RecSys Channel]</h1></a>
+            <div class="hero-actions">
+              <a id="subscribeBtn" class="subscribe-btn" href="https://t.me/+3NrSk0BmQ-QzZTMy" target="_blank" rel="noopener" >Подписаться</a>
+              <a class="icon-btn" href="../../post.html?id=289" aria-label="Открыть динамическую страницу поста">↺</a>
+              <button id="themeToggle" class="icon-btn" type="button" aria-label="Переключить тему"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  
+  <div id="promoBanner" class="promo-banner" hidden>
+    <div class="container promo-inner">
+      <span class="promo-text"><a href="https://t.me/addlist/5NH3RoVejEI1MGEy">Подпишись на все наши ML каналы. Они классные, отвечаем!</a></span>
+      <button id="promoClose" class="promo-close" type="button" aria-label="Скрыть плашку">×</button>
+    </div>
+  </div>
+  
+
+  <main class="container single-page">
+    <article id="postContainer" class="post post-page" data-post-id="289">
+      <div class="post-header">
+        <div class="right"><span class="post-date" data-iso-date="2026-12-16T10:33:34+00:00">2026-12-16 10:33 UTC</span></div>
+      </div>
+      <div class="post-body"><strong>GINGER: Spicing Up Graph-Based Vector Search</strong><br><br>Сегодня разбираем<a href="https://arxiv.org/abs/2611.08306" rel="nofollow noopener noreferrer"> статью</a> Google о GINGER — библиотеке для графового векторного поиска. Авторы объединили в ней квантование векторов, сжатие графа и его быстрое построение. Именно такой набор, потому что у графового поиска есть три основных ограничения: пропускная способность памяти при поиске, объём памяти под индекс и время его построения.<br><br>При обходе графа алгоритм может сравнить один запрос с тысячами векторов, разбросанных по памяти. Чтобы меньше читать, часто используют грубо квантованные векторы — по несколько бит на координату. По этой грубой оценке выбирают следующий шаг. Порядок кандидатов из короткого списка уточняют по исходным векторам или по отдельно сохранённой более точной версии.<br><br>Для GINGER авторы разработали <strong>Nested TurboQuant (NTQ)</strong>. Первый уровень — четырёхбитный TurboQuant. После случайного поворота нормированных векторов распределение каждой координаты близко к нормальному, поэтому для всех координат подходит одна таблица округления на 16 значений. Числа, которые округляются одинаково, образуют интервал. <br><br>Для каждого интервала NTQ подбирает свой набор более точных значений. Первые четыре бита указывают интервал, а дополнительные — какое из этих значений ближе всего к координате. При обходе GINGER читает по четыре бита на координату, а у финалистов дочитывает уточнение. Грубая часть кода хранится один раз для обоих этапов. При полном переборе 12 бит на координату (4+8) дают почти тот же recall, что и FP32, а памяти под векторы нужно примерно в 2,6 раза меньше.<br><br>Для грубой оценки 16 значений округляют до восьмибитных целых. Вся таблица помещается в регистр процессора. Четырёхбитный код указывает на запись. SIMD-инструкции выбирают из таблицы сразу несколько значений и вычисляют скалярное произведение с восьмибитными координатами запроса.<br><br>Когда у вектора много координат, GINGER может сократить объём чтения и число вычислений при обходе. Метод главных компонент (PCA) уменьшает размерность векторов для обхода. Другой вариант — <strong>TurboSlice</strong>. Он оценивает расстояние до запроса по первым координатам вектора. Только если оценка ниже порога, GINGER дочитывает остальные и считает расстояние по всему четырёхбитному коду.<br><br>Индекс хранит ещё и граф — списки соседей. С помощью Recursive Graph Partitioning (RGP) GINGER перенумеровывает вершины так, чтобы в одном списке чаще встречались близкие номера. Затем сортирует каждый список, записывает первый номер, а дальше — разницы между соседними номерами. <strong>AdaptiveGap</strong> сжимает список без потерь, отводя меньше бит под малые разницы. По сравнению с несжатыми списками в формате CSR граф занимает в среднем в 2,1 раза меньше памяти (до 2,5 раза), а число запросов в секунду снижается в среднем на 1,4%.<br><br>Для быстрой сборки графа GINGER использует <strong>PiPNN</strong>. В Vamana для каждой вершины ищут соседей, обходя уже построенную часть графа. PiPNN делит векторы на пересекающиеся группы. Внутри группы расстояние между двумя векторами считают один раз и используют при отборе соседей для обоих. На MS-MARCO (101 млн векторов, 768 координат) GINGER строит индекс за 5,5 минуты, включая перенумерацию и сжатие графа. Ближайшему конкуренту, Faiss, нужно 9,8 минуты.<br><br>Авторы сравнили GINGER с семью библиотеками на 14 наборах данных (до миллиарда векторов, до 4096 координат). <strong>При 95% recall GINGER лидирует на 13 из 14 наборов</strong> и в среднем обрабатывает в 1,8 раза больше запросов в секунду, чем лучший конкурент на каждом наборе. Единственное исключение — BigANN, где SVS быстрее на 4%.<br><br>Вывод статьи — при обходе графа можно оценивать расстояния приближённо и всё же получать высокий recall. Большинство оценок нужны лишь для выбора следующего шага. С Nested TurboQuant GINGER читает меньше данных для тысяч таких сравнений, а расстояния до финалистов уточняет в конце.<br><br>@RecSysChannel<br>Разбор подготовил <em><tg-emoji emoji-id="5224192932302565805">❣</tg-emoji></em> Евгений Альховский<div class="media"><img class="media-img" loading="lazy" src="../../assets/media/thumbs/289_480.webp" srcset="../../assets/media/thumbs/289_480.webp 480w, ../../assets/media/289.jpg 1200w" sizes="(max-width: 768px) 100vw, 800px" alt="" data-post-id="289" data-image-index="0" /></div></div>
+      <div class="actions">
+        <span>420 просмотров · 19 реакций</span>
+        <span class="action-links"><a href="https://t.me/RecSysChannel/289" target="_blank" rel="noopener">Открыть в Telegram</a> · <a href="../index.html">К списку постов</a> · <a href="./289.html">Ссылка на этот пост</a></span>
+      </div>
+    </article>
+
+    <div class="pager single-nav">
+      <a id="prevPost" class="nav-link disabled" href="#" style="visibility:hidden">← Более новый</a>
+      <a id="nextPost" class="nav-link" href="./288.html" style="visibility:visible">Более старый →</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span>based on <a href="https://github.com/ml-brand/tg-to-gh-pages" target="_blank" rel="noopener">tg-to-gh-pages</a> (created by <a href="https://github.com/ml-brand" target="_blank" rel="noopener">ML Brand</a>)</span>
+        <a id="repoLink" href="https://github.com/ml-brand/tg-to-gh-pages" target="_blank" rel="noopener">Do the same with your channel.</a>
+        <span class="footer-links">
+          static copy ·
+          <a href="../../feed.xml" target="_blank" rel="noopener">RSS</a> ·
+          <a href="../../atom.xml" target="_blank" rel="noopener">Atom</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.__STATIC_POSTS = [{"id": 289, "media": [{"kind": "photo", "path": "../../assets/media/289.jpg", "thumb": "../../assets/media/thumbs/289_480.webp", "size": 88747, "mime": "image/jpeg", "name": null}]}];
+    window.__STATIC_META = {"title": "Рекомендательная [RecSys Channel]", "username": "RecSysChannel", "channel": "RecSysChannel", "last_sync_utc": "2026-12-16T12:54:22Z", "posts_count": 151, "last_seen_message_id": 289, "stats": {"new": 128, "updated": 50, "media_downloaded": 128}, "avatar": "assets/channel_avatar.jpg", "meta_schema_version": "1.0.0", "posts_schema_version": "1.0.0"};
+  </script>
+  <script src="../../common.js"></script>
+  <script src="../../static.js"></script>
+</body>
+</html>
